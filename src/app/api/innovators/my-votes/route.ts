@@ -4,13 +4,13 @@ import {
   YOUNG_INNOVATORS_2026_EVENT_SLUG,
 } from "@/lib/event-submissions";
 import { getFirebaseAdminDb } from "@/lib/firebase-admin";
-import { isGoogleAuth, verifyFirebaseIdToken } from "@/lib/firebase-admin-auth";
+import { verifyFirebaseIdToken } from "@/lib/firebase-admin-auth";
 
 export async function GET(req: Request) {
   try {
     const decoded = await verifyFirebaseIdToken(req);
-    if (!decoded || !isGoogleAuth(decoded)) {
-      return NextResponse.json({ error: "Sign in with Google to see your votes." }, { status: 401 });
+    if (!decoded) {
+      return NextResponse.json({ error: "Sign in to see your votes." }, { status: 401 });
     }
 
     const adminDb = getFirebaseAdminDb();

@@ -27,11 +27,6 @@ import { isYoungInnovatorsOpen, YOUNG_INNOVATORS_DATES } from "@/lib/young-innov
 
 type SortMode = "votes" | "newest";
 
-/** Voting requires Google — email/password Events login is not enough. */
-function isGoogleUser(user: User | null): boolean {
-  return Boolean(user?.providerData.some((p) => p.providerId === "google.com"));
-}
-
 export default function YoungInnovatorsGallery() {
   const searchParams = useSearchParams();
   const submittedPending = searchParams.get("submitted") === "pending";
@@ -132,17 +127,13 @@ export default function YoungInnovatorsGallery() {
 
   const categoryLeaderboard = useMemo(() => leaderboardByAgeGroup(entries, 3), [entries]);
 
-  const canVote = isGoogleUser(voteUser);
+  const canVote = Boolean(voteUser);
 
-  async function signInToVote() {
+  async function signInWithGoogle() {
     if (!auth) return;
     setAuthBusy(true);
     setVoteMsg("");
     try {
-      // Email/password session blocks Google voting — switch to Google first.
-      if (auth.currentUser && !isGoogleUser(auth.currentUser)) {
-        await signOut(auth);
-      }
       const provider = new GoogleAuthProvider();
       await signInWithPopup(auth, provider);
     } catch {
@@ -158,8 +149,8 @@ export default function YoungInnovatorsGallery() {
         setVoteMsg("Voting is closed.");
         return;
       }
-      if (!canVote || !voteUser) {
-        setVoteMsg("Please sign in with Google to vote (email login is not enough).");
+      if (!voteUser) {
+        setVoteMsg("Please sign in with email or Google to vote.");
         return;
       }
       if (votedIds.has(entry.id)) return;
@@ -193,7 +184,7 @@ export default function YoungInnovatorsGallery() {
         setVotingId(null);
       }
     },
-    [votingOpen, canVote, voteUser, votedIds]
+    [votingOpen, voteUser, votedIds]
   );
 
   async function handleReport(e: React.FormEvent) {
@@ -244,10 +235,8 @@ export default function YoungInnovatorsGallery() {
         <h3 className="font-semibold text-laf-navy text-sm">How to vote</h3>
         <p className="text-xs text-laf-muted leading-relaxed">
           {canVote
-            ? `Signed in with Google as ${voteUser?.displayName || voteUser?.email}. One Google account = one vote per project.`
-            : voteUser
-              ? `You're signed in with email (${voteUser.email}). Voting needs Google — use the button below.`
-              : "Sign in with Google to vote — no password for browsing. Anyone can view projects."}
+            ? `Signed in as ${voteUser?.displayName || voteUser?.email}. One account = one vote per project.`
+            : "Sign in with email or Google to vote. Anyone can browse projects without signing in."}
         </p>
         <div className="flex flex-col gap-2">
           {canVote ? (
@@ -259,14 +248,22 @@ export default function YoungInnovatorsGallery() {
               Sign out
             </button>
           ) : (
-            <button
-              type="button"
-              disabled={authBusy || !auth || !votingOpen}
-              onClick={() => void signInToVote()}
-              className="w-full px-4 py-2.5 rounded-lg bg-laf-gold text-white text-sm font-semibold disabled:opacity-60"
-            >
-              {authBusy ? "Signing in…" : "Sign in with Google to vote"}
-            </button>
+            <>
+              <button
+                type="button"
+                disabled={authBusy || !auth || !votingOpen}
+                onClick={() => void signInWithGoogle()}
+                className="w-full px-4 py-2.5 rounded-lg bg-laf-gold text-white text-sm font-semibold disabled:opacity-60"
+              >
+                {authBusy ? "Signing in…" : "Sign in with Google"}
+              </button>
+              <Link
+                href="/events"
+                className="w-full text-center px-4 py-2.5 rounded-lg border border-laf-border text-sm font-medium text-laf-navy hover:bg-laf-cream/60 transition-colors"
+              >
+                Or sign in with email
+              </Link>
+            </>
           )}
           <Link
             href="/events/young-innovators/submit"
@@ -336,8 +333,8 @@ export default function YoungInnovatorsGallery() {
             </p>
             <h2 className="text-xl lg:text-2xl font-bold text-laf-navy">Project gallery</h2>
             <p className="text-sm text-laf-muted leading-relaxed">
-              Browse approved projects from ages 6–16. Sign in with Google to vote (one vote per
-              project). Contact details are never shown publicly.
+              Browse approved projects from ages 6–16. Sign in with email or Google to vote (one
+              vote per project). Contact details are never shown publicly.
             </p>
             <div className="flex flex-wrap gap-2 text-xs">
               <span
@@ -421,20 +418,14 @@ export default function YoungInnovatorsGallery() {
                         disabled={!votingOpen || voted || votingId === entry.id}
                         onClick={() => {
                           if (!canVote) {
-                            void signInToVote();
+                            setVoteMsg("Please sign in with email or Google to vote.");
                             return;
                           }
                           void handleVote(entry);
                         }}
                         className="px-3 py-2 rounded-lg bg-laf-gold text-white text-xs font-semibold disabled:opacity-50"
                       >
-                        {voted
-                          ? "Voted"
-                          : votingId === entry.id
-                            ? "…"
-                            : canVote
-                              ? "Vote"
-                              : "Google to vote"}
+                        {voted ? "Voted" : votingId === entry.id ? "…" : "Vote"}
                       </button>
                       <button
                         type="button"

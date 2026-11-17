@@ -14,7 +14,7 @@ import {
 export const metadata: Metadata = pageMetadata({
   title: "Gallery & vote — Young Innovators Challenge 2026",
   description:
-    "Browse approved Young Innovators Challenge projects. Sign in with Google to vote. Free online challenge for ages 6–16 by Lata Agrawal Foundation.",
+    "Browse approved Young Innovators Challenge projects. Sign in with email or Google to vote. Free online challenge for ages 6–16 by Lata Agrawal Foundation.",
   path: "/events/young-innovators/gallery",
   image: YOUNG_INNOVATORS_OG_IMAGE,
   imageAlt: YOUNG_INNOVATORS_PROMO_ALT,

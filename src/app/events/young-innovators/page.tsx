@@ -124,7 +124,7 @@ export default function YoungInnovatorsPage() {
             <h3 className="font-semibold text-laf-navy">Gallery &amp; voting</h3>
             <ul className="mt-4 space-y-2 text-sm text-laf-muted leading-relaxed">
               <li>Anyone can browse approved projects</li>
-              <li>Sign in with Google to vote (one vote per project)</li>
+              <li>Sign in with email or Google to vote (one vote per project)</li>
               <li>Age groups: 6–10 and 11–16</li>
               <li>
                 <Link href="/events/young-innovators/gallery" className="text-laf-gold hover:underline">

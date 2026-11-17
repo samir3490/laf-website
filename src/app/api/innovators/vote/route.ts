@@ -8,7 +8,7 @@ import {
   YOUNG_INNOVATORS_2026_EVENT_SLUG,
 } from "@/lib/event-submissions";
 import { getFirebaseAdminDb } from "@/lib/firebase-admin";
-import { isGoogleAuth, verifyFirebaseIdToken } from "@/lib/firebase-admin-auth";
+import { verifyFirebaseIdToken } from "@/lib/firebase-admin-auth";
 import { isYoungInnovatorsOpen } from "@/lib/young-innovators";
 import { checkRateLimit, clientIp } from "@/lib/rate-limit";
 
@@ -23,9 +23,9 @@ function ipHash(ip: string): string {
 export async function POST(req: Request) {
   try {
     const decoded = await verifyFirebaseIdToken(req);
-    if (!decoded || !isGoogleAuth(decoded)) {
+    if (!decoded) {
       return NextResponse.json(
-        { error: "Please sign in with Google to vote. One Google account = one vote per project." },
+        { error: "Please sign in with email or Google to vote. One account = one vote per project." },
         { status: 401 }
       );
     }
