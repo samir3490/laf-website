@@ -27,6 +27,11 @@ import { isYoungInnovatorsOpen, YOUNG_INNOVATORS_DATES } from "@/lib/young-innov
 
 type SortMode = "votes" | "newest";
 
+/** Voting requires Google — email/password Events login is not enough. */
+function isGoogleUser(user: User | null): boolean {
+  return Boolean(user?.providerData.some((p) => p.providerId === "google.com"));
+}
+
 export default function YoungInnovatorsGallery() {
   const searchParams = useSearchParams();
   const submittedPending = searchParams.get("submitted") === "pending";
@@ -127,11 +132,17 @@ export default function YoungInnovatorsGallery() {
 
   const categoryLeaderboard = useMemo(() => leaderboardByAgeGroup(entries, 3), [entries]);
 
+  const canVote = isGoogleUser(voteUser);
+
   async function signInToVote() {
     if (!auth) return;
     setAuthBusy(true);
     setVoteMsg("");
     try {
+      // Email/password session blocks Google voting — switch to Google first.
+      if (auth.currentUser && !isGoogleUser(auth.currentUser)) {
+        await signOut(auth);
+      }
       const provider = new GoogleAuthProvider();
       await signInWithPopup(auth, provider);
     } catch {
@@ -147,8 +158,8 @@ export default function YoungInnovatorsGallery() {
         setVoteMsg("Voting is closed.");
         return;
       }
-      if (!voteUser) {
-        setVoteMsg("Please sign in with Google to vote.");
+      if (!canVote || !voteUser) {
+        setVoteMsg("Please sign in with Google to vote (email login is not enough).");
         return;
       }
       if (votedIds.has(entry.id)) return;
@@ -182,7 +193,7 @@ export default function YoungInnovatorsGallery() {
         setVotingId(null);
       }
     },
-    [votingOpen, voteUser, votedIds]
+    [votingOpen, canVote, voteUser, votedIds]
   );
 
   async function handleReport(e: React.FormEvent) {
@@ -232,12 +243,14 @@ export default function YoungInnovatorsGallery() {
       <div className="rounded-2xl border border-laf-border bg-white p-4 space-y-3">
         <h3 className="font-semibold text-laf-navy text-sm">How to vote</h3>
         <p className="text-xs text-laf-muted leading-relaxed">
-          {voteUser
-            ? `Signed in as ${voteUser.displayName || voteUser.email}. One Google account = one vote per project.`
-            : "Sign in with Google to vote — no password for browsing. Anyone can view projects."}
+          {canVote
+            ? `Signed in with Google as ${voteUser?.displayName || voteUser?.email}. One Google account = one vote per project.`
+            : voteUser
+              ? `You're signed in with email (${voteUser.email}). Voting needs Google — use the button below.`
+              : "Sign in with Google to vote — no password for browsing. Anyone can view projects."}
         </p>
         <div className="flex flex-col gap-2">
-          {voteUser ? (
+          {canVote ? (
             <button
               type="button"
               onClick={() => auth && signOut(auth)}
@@ -406,10 +419,22 @@ export default function YoungInnovatorsGallery() {
                       <button
                         type="button"
                         disabled={!votingOpen || voted || votingId === entry.id}
-                        onClick={() => void handleVote(entry)}
+                        onClick={() => {
+                          if (!canVote) {
+                            void signInToVote();
+                            return;
+                          }
+                          void handleVote(entry);
+                        }}
                         className="px-3 py-2 rounded-lg bg-laf-gold text-white text-xs font-semibold disabled:opacity-50"
                       >
-                        {voted ? "Voted" : votingId === entry.id ? "…" : "Vote"}
+                        {voted
+                          ? "Voted"
+                          : votingId === entry.id
+                            ? "…"
+                            : canVote
+                              ? "Vote"
+                              : "Google to vote"}
                       </button>
                       <button
                         type="button"
