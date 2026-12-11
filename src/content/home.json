@@ -8,7 +8,7 @@
   },
   "centers": {
     "title": "Our Free Computer Learning Centres",
-    "subtitle": "Four free digital learning spaces where children gain computer skills, robotics, and confidence for the future.",
+    "subtitle": "Five free digital learning spaces where children gain computer skills, robotics, and confidence for the future.",
     "items": [
       {
         "name": "Buniyad Next Gen Robotics",
@@ -33,6 +33,12 @@
         "location": "Jalna, Maharashtra",
         "description": "Digital learning support at Zilla Parishad Primary School, helping village children build future-ready skills.",
         "image": "/images/centers/computer-lab-zpps-jalna.png"
+      },
+      {
+        "name": "Udbodh Foundation Computer Lab",
+        "location": "Masauli village, Pratapgarh, Uttar Pradesh",
+        "description": "Our fifth free computer learning centre — digital literacy and guided practice for children and youth in Masauli village, Pratapgarh district.",
+        "image": "/images/centers/computer-lab-udbodh-masauli-pratapgarh.jpg"
       }
     ]
   },
